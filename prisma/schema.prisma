@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+  PUBLIC
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  name       String
+  email      String   @unique
+  password   String
+  role       Role     @default(USER)
+  createdAt  DateTime @default(now())
+}
+
+model Matakuliah {
+  id        Int      @id @default(autoincrement())
+  nama      String
+  sks       Int
+  createdAt DateTime @default(now())
+
+  mahasiswa Mahasiswa[]
+}
+
+model Mahasiswa {
+  id        Int      @id @default(autoincrement())
+  nim       String   @unique
+  name      String
+  semester  Int
+  createdAt DateTime @default(now())
+
+  // simple relation: mahasiswa dapat terdaftar pada satu Matakuliah di contoh ini
+  matakuliah   Matakuliah? @relation(fields: [matakuliahId], references: [id])
+  matakuliahId Int?
+}
